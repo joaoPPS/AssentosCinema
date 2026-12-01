@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="faviconn.ico" type="image/x-icon">
+  <title>Bilheteria - Vingadores Doomsday</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0c10',
+            panel: '#13161f',
+            panelHover: '#191d29',
+            spice: '#f59e0b',
+            imax: '#06b6d6',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#0b0c10] text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+
+  <div class="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.14),_rgba(6,182,212,0.06)_45%,_transparent_75%)] -z-10"></div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex flex-col gap-6">
+
+    <header class="bg-[#13161f]/95 backdrop-blur-md border border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-2xl shadow-black/50">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#f59e0b] to-[#06b6d4] p-0.5 shadow-lg shadow-amber-500/20">
+            <div class="w-full h-full bg-[#0b0c10] rounded-[10px] flex items-center justify-center">
+              <svg class="w-6 h-6 text-[#f59e0b]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-green-500/15 text-[#32CD32] border border-green-500/30">
+                Estreia
+              </span>
+              <span class="text-xs text-slate-400 font-mono">Sala 01 • 5×8 (40 lugares)</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white mt-1">
+              Vingadores Doomsday - IMAX
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div id="modo-execucao-badge" class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-cyan-950/50 border border-cyan-500/40 text-cyan-200 text-xs font-semibold shadow-sm">
+            <span id="modo-execucao-dot" class="w-2.5 h-2.5 rounded-full bg-[#06b6d4] animate-pulse"></span>
+            <span id="modo-execucao-texto" class="font-mono">SIMULAÇÃO LOCAL</span>
+          </div>
+          <button id="btn-reconectar-backend" type="button" title="Tentar sincronizar com cinema.py em /api/estado" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-mono transition cursor-pointer">
+            Sala IMAX
+          </button>
+        </div>
+      </div>
+
+      <nav class="mt-5 pt-4 border-t border-slate-800/90 flex flex-wrap gap-2" aria-label="Abas principais">
+        <button type="button" data-tab="bilheteria" class="tab-btn active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-gradient-to-r from-amber-500/20 to-cyan-500/10 text-amber-300 border border-amber-500/50 shadow-sm">
+          <svg class="w-5 h-5" style="color: #0cd10c;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+          </svg>
+          1. Bilheteria &amp; Sala
+        </button>
+
+        <button type="button" data-tab="inspetor" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-[#0b0c10]/70 hover:bg-slate-800/80 text-slate-300 border border-slate-800">
+          <svg class="w-4 h-4 text-[#0cd10c]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+          </svg>
+          2. Inspetor de Estruturas - Funções
+        </button>
+
+        <button type="button" data-tab="codigo" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-[#0b0c10]/70 hover:bg-slate-800/80 text-slate-300 border border-slate-800">
+          <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+          </svg>
+          3. Código-Fonte &amp; Integração
+        </button>
+      </nav>
+    </header>
+
+    <div id="tab-panel-bilheteria" class="tab-panel flex flex-col gap-6">
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <section class="lg:col-span-7 bg-[#000000] border border-slate-800/90 rounded-2xl p-5 sm:p-7 shadow-xl shadow-black/40 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+              <div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#32CD32]"></span>
+                  Mapa da Sala IMAX (5 Fileiras × 8 Colunas)
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  Clique nos assentos disponíveis para selecionar ou nos ocupados <span class="font-mono text-rose-400">[X]</span> para consultar o assento
+                </p>
+              </div>
+            </div>
+
+            <div class="mb-8 px-2 sm:px-6">
+              <div class="relative mx-auto max-w-xl">
+                <div class="h-3.5 w-full rounded-t-[100%] border-t border-zinc-200/70 bg-gradient-to-r from-zinc-400/30 via-emerald-400 to-zinc-400/30 shadow-[0_12px_40px_6px_rgba(16,185,129,0.45)]"></div>
+                <div class="relative h-10 w-11/12 mx-auto bg-gradient-to-b from-emerald-500/20 via-emerald-950/15 to-transparent rounded-b-3xl border-x border-emerald-500/15 flex items-center justify-center">
+                  <span class="font-mono text-xs sm:text-sm font-bold tracking-[0.35em] text-emerald-100 drop-shadow-[0_0_8px_rgba(52,211,153,0.85)]">
+                    [ T E L A ]
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto pb-2">
+              <div class="min-w-[340px] max-w-2xl mx-auto">
+                <div id="colunas-header" class="grid grid-cols-[28px_repeat(8,minmax(0,1fr))_28px] gap-1.5 sm:gap-2 items-center mb-2.5 px-1"></div>
+                <div id="grade-assentos" class="flex flex-col gap-2 sm:gap-2.5 px-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-5 border-t border-slate-800/90 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-slate-300">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-md bg-slate-900 border border-cyan-500/50 inline-block"></span>
+                <span>Disponível <code class="font-mono text-[11px] text-slate-400">[ ]</code></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-md bg-[#f59e0b] border border-amber-200 shadow-sm shadow-amber-500/40 inline-block"></span>
+                <span>Selecionado</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-md bg-rose-950/90 border border-rose-600/80 inline-flex items-center justify-center text-[9px] font-bold text-rose-300">X</span>
+                <span>Ocupado <code class="font-mono text-[11px] text-slate-400">[X]</code></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-[#0b0c10] border border-cyan-500/25 rounded-xl p-3 text-center">
+                <span class="block text-[11px] uppercase tracking-wider font-semibold text-[#06b6d4]">Livres</span>
+                <span id="stat-livres" class="font-mono text-xl sm:text-2xl font-extrabold text-white mt-0.5 block">40</span>
+              </div>
+              <div class="bg-[#0b0c10] border border-amber-500/35 rounded-xl p-3 text-center">
+                <span class="block text-[11px] uppercase tracking-wider font-semibold text-[#f59e0b]">Selecionados</span>
+                <span id="stat-selecionados" class="font-mono text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5 block">0</span>
+              </div>
+              <div class="bg-[#0b0c10] border border-rose-500/30 rounded-xl p-3 text-center">
+                <span class="block text-[11px] uppercase tracking-wider font-semibold text-rose-400">Ocupados</span>
+                <span id="stat-ocupados" class="font-mono text-xl sm:text-2xl font-extrabold text-rose-300 mt-0.5 block">0</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="lg:col-span-5 flex flex-col gap-5">
+
+          <section class="bg-[#13161f] border border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-black/40">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[#f59e0b] font-mono text-xs font-bold flex items-center justify-center">1</span>
+                Fila de Atendimento
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-3.5 font-mono text-xs">
+              <div class="bg-[#0b0c10] border border-slate-800 rounded-xl px-2.5 py-2">
+                <span class="text-[10px] text-cyan-400 block">inicio</span>
+                <span id="fila-ptr-inicio" class="text-white font-semibold truncate block">None</span>
+              </div>
+              <div class="bg-[#0b0c10] border border-slate-800 rounded-xl px-2.5 py-2">
+                <span class="text-[10px] text-amber-400 block">fim</span>
+                <span id="fila-ptr-fim" class="text-white font-semibold truncate block">None</span>
+              </div>
+              <div class="bg-[#0b0c10] border border-slate-800 rounded-xl px-2.5 py-2 text-center">
+                <span class="text-[10px] text-slate-400 block">tamanho</span>
+                <span id="fila-ptr-tamanho" class="text-amber-300 font-bold block">0</span>
+              </div>
+            </div>
+
+            <form id="form-fila" class="flex gap-2 mb-3.5">
+              <input id="input-novo-cliente" type="text" placeholder="Nome do cliente (ex: Beatriz Costa)" autocomplete="off" class="flex-1 min-w-0 bg-[#0b0c10] border border-slate-700/90 focus:border-[#f59e0b] focus:ring-2 focus:ring-amber-500/20 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition">
+              <button type="submit" class="shrink-0 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[#f59e0b] border border-amber-500/40 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                enfileirar
+              </button>
+            </form>
+
+            <div class="bg-[#0b0c10]/85 border border-slate-800 rounded-xl p-2.5 max-h-40 overflow-y-auto">
+              <div id="lista-fila-visual" class="flex flex-col gap-1.5"></div>
+            </div>
+          </section>
+
+          <section class="bg-[#13161f] border border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-black/40">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-[#06b6d4] font-mono text-xs font-bold flex items-center justify-center">2</span>
+                Atendimento &amp; Emissão
+              </h2>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#0b0c10] text-[#06b6d4] border border-cyan-500/30">
+                desenfileirar + inserir
+              </span>
+            </div>
+
+            <div class="bg-gradient-to-r from-[#0b0c10] via-[#0b0c10] to-amber-950/25 border border-slate-800 rounded-xl p-3.5 mb-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Próximo</span>
+                <span id="cliente-atual-nome" class="text-base font-bold text-amber-300 mt-0.5 block truncate">[Fila Vazia]</span>
+              </div>
+              <span id="cliente-atual-badge" class="shrink-0 text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-[#f59e0b] border border-amber-500/30">inicio da Fila</span>
+            </div>
+
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="input-assentos-compra" class="text-xs font-medium text-slate-300">
+                  Assentos desejados (clique no mapa ou digite)
+                </label>
+                <button id="btn-limpar-selecao" type="button" class="text-xs text-slate-400 hover:text-[#f59e0b] transition cursor-pointer">
+                  Limpar
+                </button>
+              </div>
+              <input id="input-assentos-compra" type="text" placeholder="Ex: C4, C5" autocomplete="off" class="w-full font-mono uppercase bg-[#0b0c10] border border-slate-700/90 focus:border-[#f59e0b] focus:ring-2 focus:ring-amber-500/20 rounded-xl px-3.5 py-2.5 text-sm text-amber-200 placeholder-slate-600 outline-none transition">
+            </div>
+
+            <button id="btn-confirmar-compra" type="button" class="w-full bg-gradient-to-r from-[#f59e0b] to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3 px-4 rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+              </svg>
+              Atender Próximo (desenfileirar)
+            </button>
+          </section>
+
+          <section class="bg-[#13161f] border border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-black/40">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-bold flex items-center justify-center">3</span>
+                Consulta &amp; Estorno
+              </h2>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#0b0c10] text-emerald-300 border border-emerald-500/30">
+                buscar / remover
+              </span>
+            </div>
+
+            <form id="form-consulta" class="flex gap-2 mb-3.5">
+              <input id="input-consulta-assento" type="text" maxlength="4" placeholder="Assento (ex: C4)" autocomplete="off" class="flex-1 min-w-0 font-mono uppercase bg-[#0b0c10] border border-slate-700/90 focus:border-[#06b6d4] focus:ring-2 focus:ring-cyan-500/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none transition">
+              <button type="submit" class="shrink-0 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[#06b6d4] border border-cyan-500/40 font-semibold text-sm px-4 py-2 rounded-xl transition cursor-pointer">
+                buscar
+              </button>
+            </form>
+
+            <div id="resultado-consulta" class="bg-[#0b0c10] border border-slate-800 rounded-xl p-3.5 text-xs text-slate-400 leading-relaxed">
+              Digite o código de um assento (ex: <code class="font-mono text-cyan-300">C4</code>) ou clique em um assento ocupado <span class="font-mono text-rose-400">[X]</span> no mapa.
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <section class="bg-[#13161f] border border-slate-800/90 rounded-2xl overflow-hidden shadow-2xl shadow-black/50">
+        <div class="bg-[#0b0c10] border-b border-slate-800 px-4 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 mr-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+            </div>
+            <span class="font-mono text-xs font-semibold text-slate-300">
+              Console
+            </span>
+          </div>
+
+          <button id="btn-limpar-log" type="button" class="font-mono text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+            Limpar Console
+          </button>
+        </div>
+
+        <div id="terminal-output" class="bg-[#08090d] p-4 h-52 overflow-y-auto font-mono text-xs sm:text-[13px] leading-relaxed flex flex-col gap-1"></div>
+      </section>
+    </div>
+
+    <div id="tab-panel-inspetor" class="tab-panel flex-col gap-6 hidden">
+
+      <section class="bg-[#13161f] border border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/40">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></span>
+              FilaAtendimento — Nós Encadeados (<code class="font-mono text-amber-300 text-sm">NoFila</code>)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Cada cliente é encapsulado em um objeto <code class="font-mono text-slate-300">NoFila(dado, proximo)</code>. Ponteiros diretos garantem <code class="font-mono text-amber-300">enfileirar()</code> e <code class="font-mono text-amber-300">desenfileirar()</code> em <strong>O(1)</strong>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-950/70 text-[#06b6d4] border border-cyan-500/40">inicio</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-950/70 text-[#f59e0b] border border-amber-500/40">fim</span>
+          </div>
+        </div>
+
+        <div class="bg-[#0b0c10] border border-slate-800 rounded-xl p-5 overflow-x-auto">
+          <div id="inspetor-fila-nos" class="flex items-center gap-3 min-w-max py-2"></div>
+        </div>
+      </section>
+
+      <section class="bg-[#13161f] border border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/40">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4]"></span>
+              TabelaHashAssentos — Capacidade = 97 &amp; Encadeamento Separado
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Fórmula: <code class="font-mono text-cyan-300">hash = (hash * 31 + ord(caractere)) % 97</code>. Colisões são encadeadas no início do bucket via <code class="font-mono text-amber-300">NoHash.proximo</code>.
+            </p>
+          </div>
+
+          <button id="btn-simular-colisao" type="button" class="self-start lg:self-auto px-3.5 py-2 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/70 text-[#06b6d4] border border-cyan-500/40 font-mono text-xs font-semibold transition cursor-pointer">
+            Demonstrar Colisão (A1 e D5 → Bucket 27)
+          </button>
+        </div>
+
+        <div class="bg-[#0b0c10] border border-slate-800 rounded-xl p-4 sm:p-5 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <label for="input-calc-hash" class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Testar Chave:
+              </label>
+              <input id="input-calc-hash" type="text" maxlength="6" value="C4" placeholder="Ex: C4" class="w-28 font-mono uppercase bg-[#13161f] border border-cyan-500/50 focus:border-[#f59e0b] rounded-lg px-3 py-1.5 text-sm font-bold text-amber-300 outline-none">
+            </div>
+            <div id="calc-hash-resultado-badge" class="font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-amber-500/15 text-[#f59e0b] border border-amber-500/40"></div>
+          </div>
+
+          <div id="calc-hash-passos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 font-mono text-xs"></div>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Vetor Estático de Memória: <code class="font-mono text-cyan-300">buckets = [None] * 97</code>
+            </span>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#0b0c10] border border-slate-800 inline-block"></span> Vazio (None)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/25 border border-[#f59e0b] inline-block"></span> Ocupado (1 nó)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500/30 border border-rose-400 inline-block"></span> Colisão (2+ nós)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded ring-2 ring-[#06b6d4] inline-block"></span> Alvo Calculadora</span>
+            </div>
+          </div>
+
+          <div id="grid-buckets-97" class="grid grid-cols-8 sm:grid-cols-12 md:grid-cols-16 lg:grid-cols-[repeat(17,minmax(0,1fr))] gap-1.5 font-mono text-[11px]"></div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">
+            Buckets Ativos &amp; Cadeias de Colisão (<code class="font-mono text-amber-300">NoHash -&gt; proximo -&gt; None</code>)
+          </h3>
+          <div id="lista-cadeias-hash" class="flex flex-col gap-2.5"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-panel-codigo" class="tab-panel flex-col gap-5 hidden">
+      <section class="bg-[#13161f] border border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/40">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-white">Arquitetura de Arquivos &amp; Integração Python</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              O arquivo <code class="font-mono text-amber-300">cinema_principal.py</code> permanece 100% intacto. O adaptador <code class="font-mono text-cyan-300">cinema.py</code> importa <code class="font-mono text-slate-200">SistemaCinema</code> diretamente e expõe a API REST local na porta <code class="font-mono text-slate-200">8000</code>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-code-tab="cinema_raiz" class="code-subtab-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-amber-500/20 text-[#f59e0b] border border-amber-500/50 cursor-pointer">
+              cinema_principal.py
+            </button>
+            <button type="button" data-code-tab="servidor" class="code-subtab-btn px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-[#0b0c10] text-slate-300 border border-slate-700 hover:bg-slate-800 cursor-pointer">
+              cinema.py
+            </button>
+            <button type="button" data-code-tab="index_html" class="code-subtab-btn px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-[#0b0c10] text-slate-300 border border-slate-700 hover:bg-slate-800 cursor-pointer">
+              index.html
+            </button>
+
+            <button id="btn-copiar-codigo" type="button" class="ml-1 px-3.5 py-1.5 rounded-lg bg-[#06b6d4] hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-500/20 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              Copiar Código
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 mb-4 bg-[#0b0c10] border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <span id="codigo-descricao-arquivo" class="text-slate-300">Código Python original com <code class="font-mono text-amber-300">Fila de Atendimento</code> e <code class="font-mono text-cyan-300">Tabela Hash - Assentos(97)</code>.</span>
+          <span class="font-mono text-[11px] text-slate-400 shrink-0">
+            Execução: <code class="text-green-400">python cinema.py</code> → <code class="text-cyan-300">http://localhost:8000</code>
+          </span>
+        </div>
+
+        <div class="bg-[#08090d] border border-slate-800 rounded-xl overflow-hidden">
+          <pre id="code-viewer-pre" class="p-4 max-h-[540px] overflow-auto font-mono text-xs leading-relaxed text-slate-200 whitespace-pre"></pre>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    const CODIGO_CINEMA_PRINCIPAL_PY = `class Ingresso:
+    def __init__(self, ticket_id: int, cliente: str, assento: str):
+        self.ticket_id = ticket_id
+        self.cliente = cliente
+        self.assento = assento
+
+
+class NoFila:
+    def __init__(self, dado: str):
+        self.dado = dado
+        self.proximo: NoFila | None = None
+
+
+class FilaAtendimento:
+    def __init__(self):
+        self.inicio: NoFila | None = None
+        self.fim: NoFila | None = None
+        self.tamanho: int = 0
+
+    def esta_vazia(self) -> bool:
+        return self.tamanho == 0
+
+    def enfileirar(self, dado: str) -> None:
+        novo_no = NoFila(dado)
+        if self.esta_vazia():
+            self.inicio = novo_no
+            self.fim = novo_no
+        else:
+            self.fim.proximo = novo_no
+            self.fim = novo_no
+        self.tamanho += 1
+
+    def desenfileirar(self) -> str | None:
+        if self.esta_vazia():
+            return None
+
+        valor = self.inicio.dado
+        self.inicio = self.inicio.proximo
+        self.tamanho -= 1
+
+        if self.tamanho == 0:
+            self.fim = None
+
+        return valor
+
+    def espiar_primeiro(self) -> str | None:
+        if self.esta_vazia():
+            return None
+        return self.inicio.dado
+
+    def formatar_fila(self) -> str:
+        if self.esta_vazia():
+            return "[Vazia]"
+        atual = self.inicio
+        texto = ""
+        while atual is not None:
+            texto += atual.dado
+            if atual.proximo is not None:
+                texto += " -> "
+            atual = atual.proximo
+        return texto
+
+
+class NoHash:
+    def __init__(self, chave: str, valor: Ingresso):
+        self.chave = chave
+        self.valor = valor
+        self.proximo: NoHash | None = None
+
+
+class TabelaHashAssentos:
+    def __init__(self, capacidade: int = 97):
+        self.capacidade = capacidade
+        self.buckets: list[NoHash | None] = [None] * capacidade
+        self.quantidade: int = 0
+
+    def _calcular_hash(self, chave: str) -> int:
+        hash_acumulado = 0
+        primo = 31
+        for i in range(len(chave)):
+            codigo_ascii = ord(chave[i])
+            hash_acumulado = (hash_acumulado * primo + codigo_ascii) % self.capacidade
+        return hash_acumulado
+
+    def inserir(self, chave: str, valor: Ingresso) -> None:
+        indice = self._calcular_hash(chave)
+        atual = self.buckets[indice]
+
+        while atual is not None:
+            if atual.chave == chave:
+                atual.valor = valor
+                return
+            atual = atual.proximo
+
+        novo_no = NoHash(chave, valor)
+        novo_no.proximo = self.buckets[indice]
+        self.buckets[indice] = novo_no
+        self.quantidade += 1
+
+    def buscar(self, chave: str) -> Ingresso | None:
+        indice = self._calcular_hash(chave)
+        atual = self.buckets[indice]
+
+        while atual is not None:
+            if atual.chave == chave:
+                return atual.valor
+            atual = atual.proximo
+
+        return None
+
+    def contem(self, chave: str) -> bool:
+        return self.buscar(chave) is not None
+
+    def remover(self, chave: str) -> Ingresso | None:
+        indice = self._calcular_hash(chave)
+        atual = self.buckets[indice]
+        anterior: NoHash | None = None
+
+        while atual is not None:
+            if atual.chave == chave:
+                if anterior is None:
+                    self.buckets[indice] = atual.proximo
+                else:
+                    anterior.proximo = atual.proximo
+                self.quantidade -= 1
+                return atual.valor
+            anterior = atual
+            atual = atual.proximo
+
+        return None
+
+
+class SistemaCinema:
+    def __init__(self, nome_filme: str, num_fileiras: int = 5, num_colunas: int = 8):
+        self.nome_filme = nome_filme
+        self.num_fileiras = num_fileiras
+        self.num_colunas = num_colunas
+        self.total_assentos = num_fileiras * num_colunas
+
+        self.fila_clientes = FilaAtendimento()
+        self.assentos_ocupados = TabelaHashAssentos(capacidade=97)
+        self._sequencial_ticket = 1000
+
+    def _normalizar_texto(self, texto: str) -> str:
+        inicio = 0
+        fim = len(texto) - 1
+        while inicio <= fim and texto[inicio] == " ":
+            inicio += 1
+        while fim >= inicio and texto[fim] == " ":
+            fim -= 1
+
+        resultado = ""
+        for i in range(inicio, fim + 1):
+            codigo = ord(texto[i])
+            if 97 <= codigo <= 122:
+                resultado += chr(codigo - 32)
+            else:
+                resultado += texto[i]
+        return resultado
+
+    def _assento_existe_na_sala(self, codigo: str) -> bool:
+        if len(codigo) < 2:
+            return False
+
+        letra_ascii = ord(codigo[0])
+        limite_fileira = 65 + self.num_fileiras - 1
+        if not (65 <= letra_ascii <= limite_fileira):
+            return False
+
+        numero_coluna = 0
+        for i in range(1, len(codigo)):
+            digito = ord(codigo[i]) - 48
+            if not (0 <= digito <= 9):
+                return False
+            numero_coluna = numero_coluna * 10 + digito
+
+        return 1 <= numero_coluna <= self.num_colunas
+
+    def entrar_na_fila(self, nome_cliente: str) -> None:
+        self.fila_clientes.enfileirar(nome_cliente)
+        print(f"[FILA] {nome_cliente} entrou na fila. Posição: {self.fila_clientes.tamanho}")
+
+    def exibir_mapa(self) -> None:
+        print(f"\\n=== SALA: {self.nome_filme} ===")
+        print("         [ T E L A ]\\n")
+
+        cabecalho = "    "
+        for c in range(1, self.num_colunas + 1):
+            cabecalho += f"{c:02d}  "
+        print(cabecalho)
+
+        for f in range(self.num_fileiras):
+            letra = chr(65 + f)
+            linha = f"{letra}  "
+            for c in range(1, self.num_colunas + 1):
+                codigo = f"{letra}{c}"
+                if self.assentos_ocupados.contem(codigo):
+                    linha += "[X] "
+                else:
+                    linha += "[ ] "
+            print(linha)
+
+        livres = self.total_assentos - self.assentos_ocupados.quantidade
+        print(f"\\nLivres: {livres} | Ocupados: {self.assentos_ocupados.quantidade}")
+        print("=" * 36)
+
+    def _separar_entradas(self, entrada_bruta: str) -> FilaAtendimento:
+        fila_codigos = FilaAtendimento()
+        buffer = ""
+        for i in range(len(entrada_bruta)):
+            caractere = entrada_bruta[i]
+            if caractere == ",":
+                limpo = self._normalizar_texto(buffer)
+                if len(limpo) > 0:
+                    fila_codigos.enfileirar(limpo)
+                buffer = ""
+            else:
+                buffer += caractere
+
+        limpo = self._normalizar_texto(buffer)
+        if len(limpo) > 0:
+            fila_codigos.enfileirar(limpo)
+        return fila_codigos
+
+    def atender_proximo_cliente(self, entrada_assentos: str) -> None:
+        if self.fila_clientes.esta_vazia():
+            print("[AVISO] Nenhum cliente na fila.")
+            return
+
+        cliente = self.fila_clientes.desenfileirar()
+        print(f"\\n[ATENDIMENTO] Atendendo: {cliente}")
+
+        fila_desejados = self._separar_entradas(entrada_assentos)
+        compras_realizadas = 0
+
+        while not fila_desejados.esta_vazia():
+            assento = fila_desejados.desenfileirar()
+
+            if not self._assento_existe_na_sala(assento):
+                print(f"  -> Erro: Assento '{assento}' não existe na sala.")
+            elif self.assentos_ocupados.contem(assento):
+                print(f"  -> Erro: Assento '{assento}' já está ocupado.")
+            else:
+                self._sequencial_ticket += 1
+                ingresso = Ingresso(self._sequencial_ticket, cliente, assento)
+                self.assentos_ocupados.inserir(assento, ingresso)
+                compras_realizadas += 1
+                print(f"  -> Confirmado: Assento {assento} | Ticket #{ingresso.ticket_id}")
+
+        if compras_realizadas == 0:
+            print(f"  -> Atendimento encerrado sem compras efetivadas para {cliente}.")
+
+    def consultar_assento(self, assento_bruto: str) -> None:
+        assento = self._normalizar_texto(assento_bruto)
+        if not self._assento_existe_na_sala(assento):
+            print(f"[ERRO] Assento '{assento}' inválido.")
+            return
+
+        ingresso = self.assentos_ocupados.buscar(assento)
+        if ingresso is not None:
+            print(f"[OCUPADO] Assento {assento} | Ticket #{ingresso.ticket_id} | Titular: {ingresso.cliente}")
+        else:
+            print(f"[DISPONÍVEL] Assento {assento} está livre.")
+
+    def cancelar_reserva(self, assento_bruto: str) -> None:
+        assento = self._normalizar_texto(assento_bruto)
+        removido = self.assentos_ocupados.remover(assento)
+        if removido is not None:
+            print(f"[ESTORNO] Ticket #{removido.ticket_id} ({removido.cliente}) cancelado. Assento {assento} liberado.")
+        else:
+            print(f"[ERRO] Assento '{assento}' não possui reserva ativa.")
+
+
+def executar_sistema():
+    cinema = SistemaCinema("Duna: Parte Dois - IMAX", num_fileiras=5, num_colunas=8)
+
+    cinema.entrar_na_fila("Rodolfo Cavalcante")
+    cinema.entrar_na_fila("Anthony Cauê")
+    cinema.entrar_na_fila("João Pedro")
+
+    while True:
+        print("\\n--- BILHETERIA (ESTRUTURAS RAIZ) ---")
+        print(f"Fila ({cinema.fila_clientes.tamanho}): {cinema.fila_clientes.formatar_fila()}")
+        print("1. Exibir mapa da sala")
+        print("2. Adicionar cliente na fila")
+        print("3. Atender próximo da fila")
+        print("4. Consultar assento")
+        print("5. Cancelar reserva")
+        print("0. Sair")
+
+        opcao = input("Opção: ")
+
+        if opcao == "1":
+            cinema.exibir_mapa()
+        elif opcao == "2":
+            nome = input("Nome do cliente: ")
+            if len(nome) > 0:
+                cinema.entrar_na_fila(nome)
+        elif opcao == "3":
+            if cinema.fila_clientes.esta_vazia():
+                print("[AVISO] A fila está vazia.")
+                continue
+            cinema.exibir_mapa()
+            print(f"Cliente na vez: {cinema.fila_clientes.espiar_primeiro()}")
+            assentos = input("Assentos desejados (ex: C4, C5): ")
+            cinema.atender_proximo_cliente(assentos)
+        elif opcao == "4":
+            assento = input("Código do assento: ")
+            cinema.consultar_assento(assento)
+        elif opcao == "5":
+            assento = input("Código do assento para cancelar: ")
+            cinema.cancelar_reserva(assento)
+        elif opcao == "0":
+            break
+        else:
+            print("Opção inválida.")
+
+
+if __name__ == "__main__":
+    executar_sistema()`;
+
+    const CODIGO_CINEMA_PY = `from contextlib import redirect_stdout
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import io
+import json
+
+from cinema_principal import SistemaCinema
+
+cinema = SistemaCinema("Duna: Parte Dois - IMAX", num_fileiras=5, num_colunas=8)
+
+for cliente_inicial in ("Mariana Alves", "Lucas Ferreira", "Rafael Gomes"):
+    cinema.entrar_na_fila(cliente_inicial)
+
+
+def serializar_estado() -> dict:
+    nos_fila = []
+    atual_fila = cinema.fila_clientes.inicio
+    while atual_fila is not None:
+        nos_fila.append(atual_fila.dado)
+        atual_fila = atual_fila.proximo
+
+    buckets_ativos = []
+    for idx in range(cinema.assentos_ocupados.capacidade):
+        atual_hash = cinema.assentos_ocupados.buckets[idx]
+        if atual_hash is not None:
+            cadeia = []
+            while atual_hash is not None:
+                cadeia.append({
+                    "chave": atual_hash.chave,
+                    "ticket_id": atual_hash.valor.ticket_id,
+                    "cliente": atual_hash.valor.cliente,
+                    "assento": atual_hash.valor.assento,
+                })
+                atual_hash = atual_hash.proximo
+            buckets_ativos.append({"bucket": idx, "cadeia": cadeia})
+
+    return {
+        "nome_filme": cinema.nome_filme,
+        "num_fileiras": cinema.num_fileiras,
+        "num_colunas": cinema.num_colunas,
+        "total_assentos": cinema.total_assentos,
+        "fila": {
+            "inicio": cinema.fila_clientes.inicio.dado if cinema.fila_clientes.inicio else None,
+            "fim": cinema.fila_clientes.fim.dado if cinema.fila_clientes.fim else None,
+            "tamanho": cinema.fila_clientes.tamanho,
+            "nos": nos_fila,
+        },
+        "hash": {
+            "capacidade": cinema.assentos_ocupados.capacidade,
+            "quantidade": cinema.assentos_ocupados.quantidade,
+            "buckets_ativos": buckets_ativos,
+        },
+    }
+
+
+def executar_com_stdout(funcao, *args) -> list[str]:
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        funcao(*args)
+    linhas = [linha for linha in buffer.getvalue().splitlines() if linha.strip()]
+    return linhas
+
+
+class BilheteriaHTTPHandler(BaseHTTPRequestHandler):
+    def _responder_json(self, payload: dict, status: int = 200):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+
+    def do_GET(self):
+        if self.path == "/" or self.path == "/index.html":
+            with open("index.html", "rb") as arquivo:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(arquivo.read())
+        elif self.path == "/api/estado":
+            self._responder_json({"estado": serializar_estado(), "logs": []})
+        else:
+            self.send_error(404)
+
+    def do_POST(self):
+        tamanho = int(self.headers.get("Content-Length", 0))
+        corpo = json.loads(self.rfile.read(tamanho).decode("utf-8")) if tamanho > 0 else {}
+        logs = []
+
+        if self.path == "/api/fila":
+            nome = corpo.get("nome", "")
+            if len(nome) > 0:
+                logs = executar_com_stdout(cinema.entrar_na_fila, nome)
+        elif self.path == "/api/atender":
+            assentos = corpo.get("assentos", "")
+            logs = executar_com_stdout(cinema.atender_proximo_cliente, assentos)
+        elif self.path == "/api/consultar":
+            assento = corpo.get("assento", "")
+            logs = executar_com_stdout(cinema.consultar_assento, assento)
+        elif self.path == "/api/cancelar":
+            assento = corpo.get("assento", "")
+            logs = executar_com_stdout(cinema.cancelar_reserva, assento)
+
+        self._responder_json({"estado": serializar_estado(), "logs": logs})
+
+
+if __name__ == "__main__":
+    porta = 8000
+    print(f"Servidor Bilheteria Express rodando em http://localhost:{porta}")
+    HTTPServer(("localhost", porta), BilheteriaHTTPHandler).serve_forever()`;
+
+    class Ingresso {
+      constructor(ticket_id, cliente, assento) {
+        this.ticket_id = ticket_id;
+        this.cliente = cliente;
+        this.assento = assento;
+      }
+    }
+
+    class NoFila {
+      constructor(dado) {
+        this.dado = dado;
+        this.proximo = null;
+      }
+    }
+
+    class FilaAtendimento {
+      constructor() {
+        this.inicio = null;
+        this.fim = null;
+        this.tamanho = 0;
+      }
+
+      esta_vazia() {
+        return this.tamanho === 0;
+      }
+
+      enfileirar(dado) {
+        const novo_no = new NoFila(dado);
+        if (this.esta_vazia()) {
+          this.inicio = novo_no;
+          this.fim = novo_no;
+        } else {
+          this.fim.proximo = novo_no;
+          this.fim = novo_no;
+        }
+        this.tamanho += 1;
+      }
+
+      desenfileirar() {
+        if (this.esta_vazia()) {
+          return null;
+        }
+        const valor = this.inicio.dado;
+        this.inicio = this.inicio.proximo;
+        this.tamanho -= 1;
+        if (this.tamanho === 0) {
+          this.fim = null;
+        }
+        return valor;
+      }
+
+      espiar_primeiro() {
+        if (this.esta_vazia()) {
+          return null;
+        }
+        return this.inicio.dado;
+      }
+
+      formatar_fila() {
+        if (this.esta_vazia()) {
+          return '[Vazia]';
+        }
+        let atual = this.inicio;
+        let texto = '';
+        while (atual !== null) {
+          texto += atual.dado;
+          if (atual.proximo !== null) {
+            texto += ' -> ';
+          }
+          atual = atual.proximo;
+        }
+        return texto;
+      }
+    }
+
+    class NoHash {
+      constructor(chave, valor) {
+        this.chave = chave;
+        this.valor = valor;
+        this.proximo = null;
+      }
+    }
+
+    class TabelaHashAssentos {
+      constructor(capacidade = 97) {
+        this.capacidade = capacidade;
+        this.buckets = new Array(capacidade).fill(null);
+        this.quantidade = 0;
+      }
+
+      _calcular_hash(chave) {
+        let hash_acumulado = 0;
+        const primo = 31;
+        for (let i = 0; i < chave.length; i++) {
+          const codigo_ascii = chave.charCodeAt(i);
+          hash_acumulado = (hash_acumulado * primo + codigo_ascii) % this.capacidade;
+        }
+        return hash_acumulado;
+      }
+
+      inserir(chave, valor) {
+        const indice = this._calcular_hash(chave);
+        let atual = this.buckets[indice];
+
+        while (atual !== null) {
+          if (atual.chave === chave) {
+            atual.valor = valor;
+            return;
+          }
+          atual = atual.proximo;
+        }
+
+        const novo_no = new NoHash(chave, valor);
+        novo_no.proximo = this.buckets[indice];
+        this.buckets[indice] = novo_no;
+        this.quantidade += 1;
+      }
+
+      buscar(chave) {
+        const indice = this._calcular_hash(chave);
+        let atual = this.buckets[indice];
+
+        while (atual !== null) {
+          if (atual.chave === chave) {
+            return atual.valor;
+          }
+          atual = atual.proximo;
+        }
+        return null;
+      }
+
+      contem(chave) {
+        return this.buscar(chave) !== null;
+      }
+
+      remover(chave) {
+        const indice = this._calcular_hash(chave);
+        let atual = this.buckets[indice];
+        let anterior = null;
+
+        while (atual !== null) {
+          if (atual.chave === chave) {
+            if (anterior === null) {
+              this.buckets[indice] = atual.proximo;
+            } else {
+              anterior.proximo = atual.proximo;
+            }
+            this.quantidade -= 1;
+            return atual.valor;
+          }
+          anterior = atual;
+          atual = atual.proximo;
+        }
+        return null;
+      }
+    }
+
+    class SistemaCinema {
+      constructor(nome_filme, num_fileiras = 5, num_colunas = 8) {
+        this.nome_filme = nome_filme;
+        this.num_fileiras = num_fileiras;
+        this.num_colunas = num_colunas;
+        this.total_assentos = num_fileiras * num_colunas;
+
+        this.fila_clientes = new FilaAtendimento();
+        this.assentos_ocupados = new TabelaHashAssentos(97);
+        this._sequencial_ticket = 1000;
+      }
+
+      _normalizar_texto(texto) {
+        let inicio = 0;
+        let fim = texto.length - 1;
+        while (inicio <= fim && texto[inicio] === ' ') {
+          inicio += 1;
+        }
+        while (fim >= inicio && texto[fim] === ' ') {
+          fim -= 1;
+        }
+
+        let resultado = '';
+        for (let i = inicio; i <= fim; i++) {
+          const codigo = texto.charCodeAt(i);
+          if (codigo >= 97 && codigo <= 122) {
+            resultado += String.fromCharCode(codigo - 32);
+          } else {
+            resultado += texto[i];
+          }
+        }
+        return resultado;
+      }
+
+      _assento_existe_na_sala(codigo) {
+        if (codigo.length < 2) {
+          return false;
+        }
+        const letra_ascii = codigo.charCodeAt(0);
+        const limite_fileira = 65 + this.num_fileiras - 1;
+        if (!(letra_ascii >= 65 && letra_ascii <= limite_fileira)) {
+          return false;
+        }
+
+        let numero_coluna = 0;
+        for (let i = 1; i < codigo.length; i++) {
+          const digito = codigo.charCodeAt(i) - 48;
+          if (!(digito >= 0 && digito <= 9)) {
+            return false;
+          }
+          numero_coluna = numero_coluna * 10 + digito;
+        }
+
+        return numero_coluna >= 1 && numero_coluna <= this.num_colunas;
+      }
+
+      _separar_entradas(entrada_bruta) {
+        const fila_codigos = new FilaAtendimento();
+        let buffer = '';
+        for (let i = 0; i < entrada_bruta.length; i++) {
+          const caractere = entrada_bruta[i];
+          if (caractere === ',') {
+            const limpo = this._normalizar_texto(buffer);
+            if (limpo.length > 0) {
+              fila_codigos.enfileirar(limpo);
+            }
+            buffer = '';
+          } else {
+            buffer += caractere;
+          }
+        }
+        const limpo = this._normalizar_texto(buffer);
+        if (limpo.length > 0) {
+          fila_codigos.enfileirar(limpo);
+        }
+        return fila_codigos;
+      }
+
+      entrar_na_fila(nome_cliente) {
+        this.fila_clientes.enfileirar(nome_cliente);
+        return [`[FILA] ${nome_cliente} entrou na fila. Posição: ${this.fila_clientes.tamanho}`];
+      }
+
+      atender_proximo_cliente(entrada_assentos) {
+        const logs = [];
+        if (this.fila_clientes.esta_vazia()) {
+          logs.push('[AVISO] Nenhum cliente na fila.');
+          return { logs, ok: false };
+        }
+
+        const cliente = this.fila_clientes.desenfileirar();
+        logs.push(`[ATENDIMENTO] Atendendo: ${cliente}`);
+
+        const fila_desejados = this._separar_entradas(entrada_assentos);
+        let compras_realizadas = 0;
+
+        while (!fila_desejados.esta_vazia()) {
+          const assento = fila_desejados.desenfileirar();
+
+          if (!this._assento_existe_na_sala(assento)) {
+            logs.push(`  -> Erro: Assento '${assento}' não existe na sala.`);
+          } else if (this.assentos_ocupados.contem(assento)) {
+            logs.push(`  -> Erro: Assento '${assento}' já está ocupado.`);
+          } else {
+            this._sequencial_ticket += 1;
+            const ingresso = new Ingresso(this._sequencial_ticket, cliente, assento);
+            this.assentos_ocupados.inserir(assento, ingresso);
+            compras_realizadas += 1;
+            logs.push(`  -> Confirmado: Assento ${assento} | Ticket #${ingresso.ticket_id}`);
+          }
+        }
+
+        if (compras_realizadas === 0) {
+          logs.push(`  -> Atendimento encerrado sem compras efetivadas para ${cliente}.`);
+        }
+
+        return { logs, ok: compras_realizadas > 0, cliente, compras_realizadas };
+      }
+
+      consultar_assento(assento_bruto) {
+        const assento = this._normalizar_texto(assento_bruto);
+        const bucket = assento.length > 0 ? this.assentos_ocupados._calcular_hash(assento) : null;
+
+        if (!this._assento_existe_na_sala(assento)) {
+          return {
+            status: 'INVALIDO',
+            assento,
+            bucket,
+            logs: [`[ERRO] Assento '${assento}' inválido.`],
+          };
+        }
+
+        const ingresso = this.assentos_ocupados.buscar(assento);
+        if (ingresso !== null) {
+          return {
+            status: 'OCUPADO',
+            assento,
+            bucket,
+            ingresso,
+            logs: [`[OCUPADO] Assento ${assento} | Ticket #${ingresso.ticket_id} | Titular: ${ingresso.cliente}`],
+          };
+        }
+
+        return {
+          status: 'DISPONIVEL',
+          assento,
+          bucket,
+          logs: [`[DISPONÍVEL] Assento ${assento} está livre.`],
+        };
+      }
+
+      cancelar_reserva(assento_bruto) {
+        const assento = this._normalizar_texto(assento_bruto);
+        const removido = this.assentos_ocupados.remover(assento);
+        if (removido !== null) {
+          return {
+            ok: true,
+            removido,
+            logs: [`[ESTORNO] Ticket #${removido.ticket_id} (${removido.cliente}) cancelado. Assento ${assento} liberado.`],
+          };
+        }
+        return {
+          ok: false,
+          logs: [`[ERRO] Assento '${assento}' não possui reserva ativa.`],
+        };
+      }
+    }
+
+    const cinemaLocal = new SistemaCinema('Vingadores Doomsday - IMAX', 5, 8);
+    let backendPythonAtivo = false;
+    let estadoRemoto = null;
+    const assentosSelecionados = new Set();
+    let abaCodigoAtual = 'cinema_raiz';
+
+    const elModoBadge = document.getElementById('modo-execucao-badge');
+    const elModoDot = document.getElementById('modo-execucao-dot');
+    const elModoTexto = document.getElementById('modo-execucao-texto');
+    const elBtnReconectar = document.getElementById('btn-reconectar-backend');
+
+    const elColunasHeader = document.getElementById('colunas-header');
+    const elGradeAssentos = document.getElementById('grade-assentos');
+    const elStatLivres = document.getElementById('stat-livres');
+    const elStatSelecionados = document.getElementById('stat-selecionados');
+    const elStatOcupados = document.getElementById('stat-ocupados');
+
+    const elFilaPtrInicio = document.getElementById('fila-ptr-inicio');
+    const elFilaPtrFim = document.getElementById('fila-ptr-fim');
+    const elFilaPtrTamanho = document.getElementById('fila-ptr-tamanho');
+    const elFormFila = document.getElementById('form-fila');
+    const elInputNovoCliente = document.getElementById('input-novo-cliente');
+    const elListaFilaVisual = document.getElementById('lista-fila-visual');
+
+    const elClienteAtualNome = document.getElementById('cliente-atual-nome');
+    const elClienteAtualBadge = document.getElementById('cliente-atual-badge');
+    const elInputAssentosCompra = document.getElementById('input-assentos-compra');
+    const elBtnLimparSelecao = document.getElementById('btn-limpar-selecao');
+    const elBtnConfirmarCompra = document.getElementById('btn-confirmar-compra');
+
+    const elFormConsulta = document.getElementById('form-consulta');
+    const elInputConsultaAssento = document.getElementById('input-consulta-assento');
+    const elResultadoConsulta = document.getElementById('resultado-consulta');
+
+    const elTerminalOutput = document.getElementById('terminal-output');
+    const elBtnLimparLog = document.getElementById('btn-limpar-log');
+    const elToastContainer = document.getElementById('toast-container');
+
+    const elInspetorFilaNos = document.getElementById('inspetor-fila-nos');
+    const elInputCalcHash = document.getElementById('input-calc-hash');
+    const elCalcHashResultadoBadge = document.getElementById('calc-hash-resultado-badge');
+    const elCalcHashPassos = document.getElementById('calc-hash-passos');
+    const elGridBuckets97 = document.getElementById('grid-buckets-97');
+    const elListaCadeiasHash = document.getElementById('lista-cadeias-hash');
+    const elBtnSimularColisao = document.getElementById('btn-simular-colisao');
+
+    const elCodeViewerPre = document.getElementById('code-viewer-pre');
+    const elCodigoDescricao = document.getElementById('codigo-descricao-arquivo');
+    const elBtnCopiarCodigo = document.getElementById('btn-copiar-codigo');
+
+    function emitirLogsTerminal(linhas) {
+      for (const texto of linhas) {
+        const linhaEl = document.createElement('div');
+        let cor = 'text-slate-200';
+        if (texto.startsWith('[FILA]')) cor = 'text-[#f59e0b]';
+        else if (texto.startsWith('[ATENDIMENTO]') || texto.includes('-> Confirmado:')) cor = 'text-emerald-300';
+        else if (texto.startsWith('[OCUPADO]') || texto.startsWith('[DISPONÍVEL]')) cor = 'text-[#06b6d4]';
+        else if (texto.startsWith('[ESTORNO]')) cor = 'text-purple-300';
+        else if (texto.startsWith('[AVISO]')) cor = 'text-yellow-300';
+        else if (texto.startsWith('[ERRO]') || texto.includes('-> Erro:') || texto.includes('sem compras')) cor = 'text-rose-400';
+
+        linhaEl.className = `${cor} whitespace-pre-wrap break-words`;
+        linhaEl.textContent = texto;
+        elTerminalOutput.appendChild(linhaEl);
+      }
+      elTerminalOutput.scrollTop = elTerminalOutput.scrollHeight;
+    }
+
+    function exibirToast(mensagem, tipo = 'info') {
+      const estilos = {
+        sucesso: 'bg-[#13161f] border-emerald-500/60 text-emerald-200',
+        aviso: 'bg-[#13161f] border-amber-500/60 text-amber-200',
+        erro: 'bg-[#13161f] border-rose-500/60 text-rose-200',
+        info: 'bg-[#13161f] border-cyan-500/60 text-cyan-200',
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border ${estilos[tipo] || estilos.info} px-4 py-3 rounded-xl shadow-2xl text-xs font-medium transition-all duration-300`;
+      toast.textContent = mensagem;
+      elToastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function atualizarBadgeModo() {
+      if (backendPythonAtivo) {
+        elModoBadge.className = 'flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-200 text-xs font-semibold shadow-sm';
+        elModoDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        elModoTexto.textContent = 'PYTHON BACKEND ATIVO (cinema_principal.py)';
+      } else {
+        elModoBadge.className = 'flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-cyan-950/50 border border-cyan-500/40 text-cyan-200 text-xs font-semibold shadow-sm';
+        elModoDot.className = 'w-2.5 h-2.5 rounded-full bg-[#06b6d4] animate-pulse';
+        elModoTexto.textContent = 'SIMULAÇÃO LOCAL';
+      }
+    }
+
+    async function tentarConectarPython(notificar = false) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1200);
+        const resp = await fetch('/api/estado', { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        if (data && data.estado && data.estado.fila && data.estado.hash) {
+          backendPythonAtivo = true;
+          estadoRemoto = data.estado;
+          atualizarBadgeModo();
+          renderizarTudo();
+          if (notificar) {
+            exibirToast('Conectado ao servidor Python (cinema_principal.py)!', 'sucesso');
+          }
+          return true;
+        }
+      } catch (err) {
+        backendPythonAtivo = false;
+        estadoRemoto = null;
+        atualizarBadgeModo();
+        if (notificar) {
+          exibirToast('Servidor Python offline. Operando em Simulação Local O(1).', 'info');
+        }
+      }
+      return false;
+    }
+
+    function obterSnapshotAtual() {
+      if (backendPythonAtivo && estadoRemoto) {
+        const mapaOcupados = new Map();
+        for (const item of estadoRemoto.hash.buckets_ativos) {
+          for (const no of item.cadeia) {
+            mapaOcupados.set(no.chave, {
+              ticket_id: no.ticket_id,
+              cliente: no.cliente,
+              assento: no.assento,
+              bucket: item.bucket,
+            });
+          }
+        }
+        return {
+          num_fileiras: estadoRemoto.num_fileiras,
+          num_colunas: estadoRemoto.num_colunas,
+          total_assentos: estadoRemoto.total_assentos,
+          fila: estadoRemoto.fila,
+          hash: {
+            capacidade: estadoRemoto.hash.capacidade,
+            quantidade: estadoRemoto.hash.quantidade,
+            buckets_ativos: estadoRemoto.hash.buckets_ativos,
+            mapaOcupados,
+          },
+        };
+      }
+
+      const nos = [];
+      let atualFila = cinemaLocal.fila_clientes.inicio;
+      while (atualFila !== null) {
+        nos.push(atualFila.dado);
+        atualFila = atualFila.proximo;
+      }
+
+      const buckets_ativos = [];
+      const mapaOcupados = new Map();
+      for (let idx = 0; idx < cinemaLocal.assentos_ocupados.capacidade; idx++) {
+        let atualHash = cinemaLocal.assentos_ocupados.buckets[idx];
+        if (atualHash !== null) {
+          const cadeia = [];
+          while (atualHash !== null) {
+            const registro = {
+              chave: atualHash.chave,
+              ticket_id: atualHash.valor.ticket_id,
+              cliente: atualHash.valor.cliente,
+              assento: atualHash.valor.assento,
+            };
+            cadeia.push(registro);
+            mapaOcupados.set(atualHash.chave, { ...registro, bucket: idx });
+            atualHash = atualHash.proximo;
+          }
+          buckets_ativos.push({ bucket: idx, cadeia });
+        }
+      }
+
+      return {
+        num_fileiras: cinemaLocal.num_fileiras,
+        num_colunas: cinemaLocal.num_colunas,
+        total_assentos: cinemaLocal.total_assentos,
+        fila: {
+          inicio: cinemaLocal.fila_clientes.inicio ? cinemaLocal.fila_clientes.inicio.dado : null,
+          fim: cinemaLocal.fila_clientes.fim ? cinemaLocal.fila_clientes.fim.dado : null,
+          tamanho: cinemaLocal.fila_clientes.tamanho,
+          nos,
+        },
+        hash: {
+          capacidade: cinemaLocal.assentos_ocupados.capacidade,
+          quantidade: cinemaLocal.assentos_ocupados.quantidade,
+          buckets_ativos,
+          mapaOcupados,
+        },
+      };
+    }
+
+    async function executarAcao(endpoint, payload, acaoLocalFn) {
+      if (backendPythonAtivo) {
+        try {
+          const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) throw new Error('Falha HTTP');
+          const data = await resp.json();
+          estadoRemoto = data.estado;
+          if (data.logs && data.logs.length > 0) {
+            emitirLogsTerminal(data.logs);
+          }
+          renderizarTudo();
+          return data;
+        } catch (err) {
+          backendPythonAtivo = false;
+          estadoRemoto = null;
+          atualizarBadgeModo();
+          exibirToast('Conexão com Python perdida; alternado para Simulação Local.', 'aviso');
+        }
+      }
+
+      const resultadoLocal = acaoLocalFn();
+      if (resultadoLocal && resultadoLocal.logs && resultadoLocal.logs.length > 0) {
+        emitirLogsTerminal(resultadoLocal.logs);
+      }
+      renderizarTudo();
+      return resultadoLocal;
+    }
+
+    function renderizarCabecalhoColunas(numColunas) {
+      elColunasHeader.innerHTML = '<div></div>';
+      for (let c = 1; c <= numColunas; c++) {
+        const colDiv = document.createElement('div');
+        colDiv.className = 'text-center font-mono text-[11px] font-semibold text-slate-500';
+        colDiv.textContent = String(c).padStart(2, '0');
+        elColunasHeader.appendChild(colDiv);
+      }
+      elColunasHeader.appendChild(document.createElement('div'));
+    }
+
+    function sincronizarInputComSelecao() {
+      const ordenados = Array.from(assentosSelecionados).sort((a, b) => {
+        if (a[0] !== b[0]) return a.charCodeAt(0) - b.charCodeAt(0);
+        return parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10);
+      });
+      elInputAssentosCompra.value = ordenados.join(', ');
+      elStatSelecionados.textContent = String(ordenados.length);
+    }
+
+    function alternarSelecaoAssento(codigo) {
+      if (assentosSelecionados.has(codigo)) {
+        assentosSelecionados.delete(codigo);
+      } else {
+        assentosSelecionados.add(codigo);
+      }
+      sincronizarInputComSelecao();
+      renderizarTudo();
+    }
+
+    function renderizarGradeAssentos(snap) {
+      elGradeAssentos.innerHTML = '';
+
+      for (const sel of Array.from(assentosSelecionados)) {
+        if (snap.hash.mapaOcupados.has(sel)) {
+          assentosSelecionados.delete(sel);
+        }
+      }
+      sincronizarInputComSelecao();
+
+      for (let f = 0; f < snap.num_fileiras; f++) {
+        const letra = String.fromCharCode(65 + f);
+        const rowEl = document.createElement('div');
+        rowEl.className = 'grid grid-cols-[28px_repeat(8,minmax(0,1fr))_28px] gap-1.5 sm:gap-2 items-center';
+
+        const labelEsq = document.createElement('span');
+        labelEsq.className = 'font-mono text-xs font-bold text-slate-400 text-center select-none';
+        labelEsq.textContent = letra;
+        rowEl.appendChild(labelEsq);
+
+        for (let c = 1; c <= snap.num_colunas; c++) {
+          const codigo = `${letra}${c}`;
+          const ocupado = snap.hash.mapaOcupados.get(codigo);
+          const selecionado = assentosSelecionados.has(codigo);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (ocupado) {
+            btn.title = `${codigo} — Ocupado | Ticket #${ocupado.ticket_id} (${ocupado.cliente}) • Bucket [${ocupado.bucket}]`;
+            btn.className = 'h-10 sm:h-11 rounded-t-xl rounded-b-md bg-rose-950/80 hover:bg-rose-900/75 border border-rose-600/75 hover:border-rose-400 text-rose-300 font-mono text-[11px] sm:text-xs font-semibold flex flex-col items-center justify-center transition cursor-pointer';
+            btn.innerHTML = `
+              <span class="leading-none opacity-85">${codigo}</span>
+              <span class="text-[9px] leading-none mt-0.5 text-rose-400 font-bold">[X]</span>
+            `;
+            btn.addEventListener('click', () => {
+              elInputConsultaAssento.value = codigo;
+              consultarAssentoUI(codigo);
+            });
+          } else if (selecionado) {
+            btn.title = `${codigo} — Selecionado (clique para desmarcar)`;
+            btn.className = 'h-10 sm:h-11 rounded-t-xl rounded-b-md bg-[#f59e0b] hover:bg-amber-400 border border-amber-100 text-slate-950 font-mono text-xs font-extrabold shadow-md shadow-amber-500/35 scale-105 flex flex-col items-center justify-center transition cursor-pointer';
+            btn.innerHTML = `
+              <span class="leading-none">${codigo}</span>
+              <span class="w-3 h-0.5 rounded-full bg-slate-950/70 mt-1"></span>
+            `;
+            btn.addEventListener('click', () => alternarSelecaoAssento(codigo));
+          } else {
+            btn.title = `${codigo} — Disponível (clique para selecionar)`;
+            btn.className = 'h-10 sm:h-11 rounded-t-xl rounded-b-md bg-[#0b0c10] hover:bg-cyan-950/50 border border-cyan-500/40 hover:border-[#06b6d4] text-slate-200 hover:text-cyan-200 font-mono text-xs font-semibold flex flex-col items-center justify-center transition cursor-pointer';
+            btn.innerHTML = `
+              <span class="leading-none">${codigo}</span>
+              <span class="w-3 h-0.5 rounded-full bg-cyan-500/35 mt-1"></span>
+            `;
+            btn.addEventListener('click', () => alternarSelecaoAssento(codigo));
+          }
+
+          rowEl.appendChild(btn);
+        }
+
+        const labelDir = document.createElement('span');
+        labelDir.className = 'font-mono text-xs font-bold text-slate-400 text-center select-none';
+        labelDir.textContent = letra;
+        rowEl.appendChild(labelDir);
+
+        elGradeAssentos.appendChild(rowEl);
+      }
+
+      const livres = snap.total_assentos - snap.hash.quantidade;
+      elStatLivres.textContent = String(livres);
+      elStatOcupados.textContent = String(snap.hash.quantidade);
+    }
+
+    function renderizarFila(snap) {
+      elFilaPtrInicio.textContent = snap.fila.inicio || 'None';
+      elFilaPtrFim.textContent = snap.fila.fim || 'None';
+      elFilaPtrTamanho.textContent = String(snap.fila.tamanho);
+
+      if (snap.fila.inicio) {
+        elClienteAtualNome.textContent = snap.fila.inicio;
+        elClienteAtualNome.className = 'text-base font-bold text-amber-300 mt-0.5 block truncate';
+        elClienteAtualBadge.textContent = 'inicio da Fila';
+      } else {
+        elClienteAtualNome.textContent = '[Fila Vazia]';
+        elClienteAtualNome.className = 'text-base font-bold text-slate-500 mt-0.5 block truncate';
+        elClienteAtualBadge.textContent = 'None';
+      }
+
+      elListaFilaVisual.innerHTML = '';
+      if (snap.fila.nos.length === 0) {
+        elListaFilaVisual.innerHTML = '<div class="text-center font-mono text-xs text-slate-500 py-3">[Vazia] — inicio = None, fim = None</div>';
+        return;
+      }
+
+      snap.fila.nos.forEach((nome, index) => {
+        const ehInicio = index === 0;
+        const ehFim = index === snap.fila.nos.length - 1;
+        const item = document.createElement('div');
+        item.className = ehInicio
+          ? 'flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-100'
+          : 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#13161f] border border-slate-800 text-slate-300';
+
+        let badges = '';
+        if (ehInicio) {
+          badges += '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#06b6d4] text-slate-950">inicio</span>';
+        }
+        if (ehFim) {
+          badges += '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#f59e0b] text-slate-950">fim</span>';
+        }
+
+        item.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-slate-500">#${index + 1}</span>
+            <span class="text-sm font-medium truncate">${nome}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">${badges}</div>
+        `;
+        elListaFilaVisual.appendChild(item);
+      });
+    }
+
+    function renderizarInspetorFila(snap) {
+      elInspetorFilaNos.innerHTML = '';
+      if (snap.fila.nos.length === 0) {
+        elInspetorFilaNos.innerHTML = `
+          <div class="font-mono text-xs text-slate-400">
+            <span class="text-[#06b6d4]">inicio</span> = <span class="text-rose-400">None</span> &nbsp;|&nbsp;
+            <span class="text-[#f59e0b]">fim</span> = <span class="text-rose-400">None</span> &nbsp;|&nbsp;
+            <span class="text-slate-300">tamanho</span> = 0
+          </div>
+        `;
+        return;
+      }
+
+      snap.fila.nos.forEach((nome, index) => {
+        const ehInicio = index === 0;
+        const ehFim = index === snap.fila.nos.length - 1;
+
+        const cardNo = document.createElement('div');
+        cardNo.className = `relative rounded-xl border p-3 min-w-[165px] bg-[#13161f] ${
+          ehInicio ? 'border-[#06b6d4] shadow-md shadow-cyan-500/15' : ehFim ? 'border-[#f59e0b]' : 'border-slate-700'
+        }`;
+
+        let ponteirosTag = '';
+        if (ehInicio) ponteirosTag += '<span class="px-1.5 py-0.2 rounded bg-[#06b6d4] text-slate-950">inicio</span>';
+        if (ehFim) ponteirosTag += '<span class="px-1.5 py-0.2 rounded bg-[#f59e0b] text-slate-950">fim</span>';
+
+        cardNo.innerHTML = `
+          <div class="flex items-center gap-1.5 mb-1.5 font-mono text-[10px] font-bold">
+            <span class="text-slate-400">NoFila</span>
+            ${ponteirosTag}
+          </div>
+          <div class="bg-[#0b0c10] border border-slate-800 rounded-lg px-2.5 py-1.5 mb-1.5">
+            <span class="block font-mono text-[10px] text-slate-500">dado:</span>
+            <span class="text-xs font-bold text-white block truncate">"${nome}"</span>
+          </div>
+          <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+            <span>proximo:</span>
+            <span class="${ehFim ? 'text-rose-400' : 'text-cyan-300'}">${ehFim ? 'None' : 'ref →'}</span>
+          </div>
+        `;
+        elInspetorFilaNos.appendChild(cardNo);
+
+        const seta = document.createElement('div');
+        seta.className = 'flex items-center font-mono text-xs text-slate-500 select-none';
+        if (!ehFim) {
+          seta.innerHTML = '<span class="text-[#06b6d4] font-bold">──▶</span>';
+        } else {
+          seta.innerHTML = '<span class="text-slate-600 mx-1">──▶</span><span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-rose-400 font-bold">None</span>';
+        }
+        elInspetorFilaNos.appendChild(seta);
+      });
+    }
+
+    function calcularHashDetalhado(chaveBruta) {
+      const chave = cinemaLocal._normalizar_texto(chaveBruta);
+      let hashAcumulado = 0;
+      const primo = 31;
+      const capacidade = 97;
+      const passos = [];
+
+      for (let i = 0; i < chave.length; i++) {
+        const char = chave[i];
+        const ascii = chave.charCodeAt(i);
+        const anterior = hashAcumulado;
+        hashAcumulado = (hashAcumulado * primo + ascii) % capacidade;
+        passos.push({
+          indice: i,
+          char,
+          ascii,
+          anterior,
+          resultado: hashAcumulado,
+        });
+      }
+
+      return { chave, hash: chave.length > 0 ? hashAcumulado : null, passos };
+    }
+
+    function renderizarCalculadoraHash() {
+      const info = calcularHashDetalhado(elInputCalcHash.value);
+      elCalcHashPassos.innerHTML = '';
+
+      if (info.chave.length === 0) {
+        elCalcHashResultadoBadge.textContent = '_calcular_hash("") = None';
+        elCalcHashPassos.innerHTML = '<div class="text-slate-500 col-span-full">Digite uma chave acima (ex: C4, A1, D5) para visualizar o cálculo polinomial ASCII.</div>';
+        return null;
+      }
+
+      elCalcHashResultadoBadge.textContent = `_calcular_hash("${info.chave}") = Bucket [${info.hash}]`;
+
+      info.passos.forEach((p) => {
+        const stepEl = document.createElement('div');
+        stepEl.className = 'bg-[#13161f] border border-slate-800 rounded-lg p-3';
+        stepEl.innerHTML = `
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span>Passo ${p.indice + 1}: <strong class="text-white">'${p.char}'</strong></span>
+            <span class="text-[#06b6d4]">ord('${p.char}') = ${p.ascii}</span>
+          </div>
+          <div class="text-amber-300">
+            (${p.anterior} × 31 + ${p.ascii}) % 97 = <strong>${p.resultado}</strong>
+          </div>
+        `;
+        elCalcHashPassos.appendChild(stepEl);
+      });
+
+      return info.hash;
+    }
+
+    function renderizarBuckets97(snap, bucketAlvo) {
+      const mapaBuckets = new Map();
+      for (const item of snap.hash.buckets_ativos) {
+        mapaBuckets.set(item.bucket, item.cadeia);
+      }
+
+      elGridBuckets97.innerHTML = '';
+      for (let i = 0; i < snap.hash.capacidade; i++) {
+        const cadeia = mapaBuckets.get(i) || [];
+        const ehAlvo = bucketAlvo === i;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+
+        let estiloBase = 'bg-[#0b0c10] border-slate-800/90 text-slate-500 hover:border-slate-600';
+        if (cadeia.length === 1) {
+          estiloBase = 'bg-amber-500/20 border-[#f59e0b] text-amber-200 font-bold';
+        } else if (cadeia.length >= 2) {
+          estiloBase = 'bg-rose-500/30 border-rose-400 text-rose-200 font-extrabold';
+        }
+
+        const anelAlvo = ehAlvo ? 'ring-2 ring-[#06b6d4] scale-105 z-10' : '';
+
+        cell.className = `h-9 rounded-lg border flex flex-col items-center justify-center transition cursor-pointer ${estiloBase} ${anelAlvo}`;
+        cell.title = cadeia.length === 0
+          ? `Bucket [${i}]: None`
+          : `Bucket [${i}]: ${cadeia.map((n) => `${n.chave} (#${n.ticket_id})`).join(' -> ')}`;
+
+        cell.innerHTML = `
+          <span class="leading-none">${String(i).padStart(2, '0')}</span>
+          <span class="text-[9px] leading-none mt-0.5 ${cadeia.length > 0 ? 'text-white' : 'opacity-40'}">
+            ${cadeia.length > 0 ? cadeia.map((n) => n.chave).join(',') : '·'}
+          </span>
+        `;
+
+        cell.addEventListener('click', () => {
+          if (cadeia.length > 0) {
+            elInputCalcHash.value = cadeia[0].chave;
+            renderizarTudo();
+          }
+        });
+
+        elGridBuckets97.appendChild(cell);
+      }
+    }
+
+    function renderizarCadeiasHash(snap) {
+      elListaCadeiasHash.innerHTML = '';
+      if (snap.hash.buckets_ativos.length === 0) {
+        elListaCadeiasHash.innerHTML = '<div class="bg-[#0b0c10] border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-500 text-center">Nenhum ingresso emitido ainda. Todos os 97 buckets apontam para None.</div>';
+        return;
+      }
+
+      for (const item of snap.hash.buckets_ativos) {
+        const row = document.createElement('div');
+        row.className = 'bg-[#0b0c10] border border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-2.5 font-mono text-xs overflow-x-auto';
+
+        const colisaoTag = item.cadeia.length > 1
+          ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-bold">COLISÃO ENCADEADA</span>'
+          : '';
+
+        let html = `
+          <span class="px-2.5 py-1 rounded-lg bg-cyan-950/70 text-[#06b6d4] border border-cyan-500/40 font-bold shrink-0">
+            buckets[${item.bucket}]
+          </span>
+          ${colisaoTag}
+        `;
+
+        for (const no of item.cadeia) {
+          html += `
+            <span class="text-slate-500">──▶</span>
+            <div class="px-3 py-1.5 rounded-lg bg-[#13161f] border border-amber-500/40 text-slate-200 shrink-0">
+              <span class="text-[#f59e0b] font-bold">NoHash("${no.chave}")</span>
+              <span class="text-slate-400"> | Ingresso(#${no.ticket_id}, "${no.cliente}")</span>
+            </div>
+          `;
+        }
+
+        html += '<span class="text-slate-600">──▶</span><span class="text-rose-400 font-bold">None</span>';
+        row.innerHTML = html;
+        elListaCadeiasHash.appendChild(row);
+      }
+    }
+
+    function renderizarTudo() {
+      const snap = obterSnapshotAtual();
+      renderizarGradeAssentos(snap);
+      renderizarFila(snap);
+      renderizarInspetorFila(snap);
+      const bucketAlvo = renderizarCalculadoraHash();
+      renderizarBuckets97(snap, bucketAlvo);
+      renderizarCadeiasHash(snap);
+    }
+
+    elFormFila.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = elInputNovoCliente.value.trim();
+      if (!nome) {
+        exibirToast('Informe o nome do cliente para enfileirar.', 'aviso');
+        return;
+      }
+
+      elInputNovoCliente.value = '';
+      await executarAcao('/api/fila', { nome }, () => {
+        const logs = cinemaLocal.entrar_na_fila(nome);
+        return { logs };
+      });
+      exibirToast(`${nome} entrou na fila de atendimento.`, 'sucesso');
+    });
+
+    elInputAssentosCompra.addEventListener('input', () => {
+      const partes = elInputAssentosCompra.value.split(',');
+      assentosSelecionados.clear();
+      for (const p of partes) {
+        const norm = cinemaLocal._normalizar_texto(p);
+        if (cinemaLocal._assento_existe_na_sala(norm)) {
+          assentosSelecionados.add(norm);
+        }
+      }
+      elStatSelecionados.textContent = String(assentosSelecionados.size);
+      const snap = obterSnapshotAtual();
+      renderizarGradeAssentos(snap);
+    });
+
+    elBtnLimparSelecao.addEventListener('click', () => {
+      assentosSelecionados.clear();
+      elInputAssentosCompra.value = '';
+      elStatSelecionados.textContent = '0';
+      renderizarTudo();
+    });
+
+    elBtnConfirmarCompra.addEventListener('click', async () => {
+      const assentosTexto = elInputAssentosCompra.value.trim();
+      if (!assentosTexto) {
+        exibirToast('Selecione ao menos um assento no mapa ou digite os códigos.', 'aviso');
+        return;
+      }
+
+      await executarAcao('/api/atender', { assentos: assentosTexto }, () => {
+        return cinemaLocal.atender_proximo_cliente(assentosTexto);
+      });
+
+      assentosSelecionados.clear();
+      elInputAssentosCompra.value = '';
+      elStatSelecionados.textContent = '0';
+      renderizarTudo();
+    });
+
+    async function consultarAssentoUI(codigoBruto) {
+      const codigo = cinemaLocal._normalizar_texto(codigoBruto);
+      if (!codigo) {
+        exibirToast('Digite o código de um assento para buscar.', 'aviso');
+        return;
+      }
+
+      elInputCalcHash.value = codigo;
+      const snapAntes = obterSnapshotAtual();
+      const bucketIdx = cinemaLocal.assentos_ocupados._calcular_hash(codigo);
+      const registro = snapAntes.hash.mapaOcupados.get(codigo);
+
+      await executarAcao('/api/consultar', { assento: codigo }, () => {
+        return cinemaLocal.consultar_assento(codigo);
+      });
+
+      if (!cinemaLocal._assento_existe_na_sala(codigo)) {
+        elResultadoConsulta.innerHTML = `
+          <div class="text-rose-400 font-semibold">
+            Assento <span class="font-mono">"${codigo}"</span> não existe na sala (Fileiras A–E, Colunas 1–8).
+          </div>
+        `;
+        return;
+      }
+
+      if (registro) {
+        elResultadoConsulta.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono font-bold text-[11px]">
+                  OCUPADO • Bucket [${bucketIdx}]
+                </span>
+                <span class="font-mono text-amber-300 font-bold">Ticket #${registro.ticket_id}</span>
+              </div>
+              <p class="text-slate-200">
+                Assento <strong class="font-mono text-white">${registro.assento}</strong> reservado para <strong class="text-amber-300">${registro.cliente}</strong>.
+              </p>
+            </div>
+            <button id="btn-estornar-agora" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shadow-rose-600/25 transition cursor-pointer">
+              Cancelar Reserva (remover)
+            </button>
+          </div>
+        `;
+
+        document.getElementById('btn-estornar-agora').addEventListener('click', async () => {
+          await executarAcao('/api/cancelar', { assento: codigo }, () => {
+            return cinemaLocal.cancelar_reserva(codigo);
+          });
+          elResultadoConsulta.innerHTML = `
+            <div class="text-emerald-300">
+              Nó <strong class="font-mono">"${codigo}"</strong> removido de <code class="font-mono text-cyan-300">buckets[${bucketIdx}]</code>. Assento disponível novamente.
+            </div>
+          `;
+          exibirToast(`Reserva do assento ${codigo} estornada!`, 'sucesso');
+        });
+      } else {
+        elResultadoConsulta.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-mono font-bold text-[11px] mr-2">
+                DISPONÍVEL • Bucket [${bucketIdx}]
+              </span>
+              <span class="text-slate-200">Assento <strong class="font-mono text-white">${codigo}</strong> está livre na Tabela Hash.</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    elFormConsulta.addEventListener('submit', (e) => {
+      e.preventDefault();
+      consultarAssentoUI(elInputConsultaAssento.value);
+    });
+
+    elBtnLimparLog.addEventListener('click', () => {
+      elTerminalOutput.innerHTML = '';
+    });
+
+    elBtnReconectar.addEventListener('click', () => tentarConectarPython(true));
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const alvo = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-[#0b0c10]/70 hover:bg-slate-800/80 text-slate-300 border border-slate-800';
+        });
+        btn.className = 'tab-btn active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-gradient-to-r from-amber-500/20 to-cyan-500/10 text-amber-300 border border-amber-500/50 shadow-sm';
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+        });
+        const panelAlvo = document.getElementById(`tab-panel-${alvo}`);
+        panelAlvo.classList.remove('hidden');
+        panelAlvo.classList.add('flex');
+
+        if (alvo === 'codigo') {
+          renderizarAbaCodigo(abaCodigoAtual);
+        }
+      });
+    });
+
+    elInputCalcHash.addEventListener('input', () => {
+      const snap = obterSnapshotAtual();
+      const bucketAlvo = renderizarCalculadoraHash();
+      renderizarBuckets97(snap, bucketAlvo);
+    });
+
+    elBtnSimularColisao.addEventListener('click', async () => {
+      if (backendPythonAtivo) {
+        elInputCalcHash.value = 'D5';
+        renderizarTudo();
+        exibirToast('A1 e D5 mapeiam ambos para o Bucket [27]!', 'info');
+        return;
+      }
+
+      const snap = obterSnapshotAtual();
+      const precisaA1 = !snap.hash.mapaOcupados.has('A1');
+      const precisaD5 = !snap.hash.mapaOcupados.has('D5');
+
+      if (precisaA1 || precisaD5) {
+        if (cinemaLocal.fila_clientes.tamanho < 2) {
+          emitirLogsTerminal(cinemaLocal.entrar_na_fila('Paul Atreides'));
+          emitirLogsTerminal(cinemaLocal.entrar_na_fila('Chani Kynes'));
+        }
+        if (precisaA1) {
+          emitirLogsTerminal(cinemaLocal.atender_proximo_cliente('A1').logs);
+        }
+        if (precisaD5) {
+          emitirLogsTerminal(cinemaLocal.atender_proximo_cliente('D5').logs);
+        }
+      }
+
+      elInputCalcHash.value = 'D5';
+      renderizarTudo();
+      exibirToast('Colisão criada: A1 e D5 encadeados no Bucket [27]!', 'sucesso');
+    });
+
+    function obterTextoCodigo(chaveAba) {
+      if (chaveAba === 'cinema_raiz') return CODIGO_CINEMA_PRINCIPAL_PY;
+      if (chaveAba === 'servidor') return CODIGO_CINEMA_PY;
+      return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+
+    function renderizarAbaCodigo(chaveAba) {
+      abaCodigoAtual = chaveAba;
+      document.querySelectorAll('.code-subtab-btn').forEach((btn) => {
+        if (btn.dataset.codeTab === chaveAba) {
+          btn.className = 'code-subtab-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-amber-500/20 text-[#f59e0b] border border-amber-500/50 cursor-pointer';
+        } else {
+          btn.className = 'code-subtab-btn px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-[#0b0c10] text-slate-300 border border-slate-700 hover:bg-slate-800 cursor-pointer';
+        }
+      });
+
+      if (chaveAba === 'cinema_raiz') {
+        elCodigoDescricao.innerHTML = 'Código Python original com <code class="font-mono text-amber-300">FilaAtendimento</code> e <code class="font-mono text-cyan-300">TabelaHashAssentos(97)</code>.';
+      } else if (chaveAba === 'servidor') {
+        elCodigoDescricao.innerHTML = 'Adaptador HTTP nativo (<code class="font-mono text-cyan-300">http.server</code>) que importa <code class="font-mono text-amber-300">cinema_principal.py</code> sem modificá-lo.';
+      } else {
+        elCodigoDescricao.innerHTML = 'Interface web completa em arquivo único (<code class="font-mono text-emerald-400">index.html</code>) com espelho fiel em JavaScript.';
+      }
+
+      elCodeViewerPre.textContent = obterTextoCodigo(chaveAba);
+    }
+
+    document.querySelectorAll('.code-subtab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => renderizarAbaCodigo(btn.dataset.codeTab));
+    });
+
+    elBtnCopiarCodigo.addEventListener('click', () => {
+      const conteudo = obterTextoCodigo(abaCodigoAtual);
+      const areaTemp = document.createElement('textarea');
+      areaTemp.value = conteudo;
+      areaTemp.style.position = 'fixed';
+      areaTemp.style.left = '-9999px';
+      document.body.appendChild(areaTemp);
+      areaTemp.select();
+      try {
+        document.execCommand('copy');
+        const nomesArquivos = {
+          cinema_raiz: 'cinema_principal.py',
+          servidor: 'cinema.py',
+          index_html: 'index.html',
+        };
+        exibirToast(`Código de '${nomesArquivos[abaCodigoAtual] || abaCodigoAtual}' copiado para a área de transferência!`, 'sucesso');
+      } catch (err) {
+        exibirToast('Não foi possível copiar automaticamente.', 'erro');
+      }
+      document.body.removeChild(areaTemp);
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderizarCabecalhoColunas(cinemaLocal.num_colunas);
+
+      for (const nome of ['Mariana Alves', 'Lucas Ferreira', 'Rafael Gomes']) {
+        const logs = cinemaLocal.entrar_na_fila(nome);
+        emitirLogsTerminal(logs);
+      }
+
+      await tentarConectarPython(false);
+      renderizarTudo();
+      renderizarAbaCodigo('cinema_raiz');
+    });
+  </script>
+
+</body>
+</html>
