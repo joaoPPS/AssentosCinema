@@ -2,7 +2,7 @@
 
 **Projeto acadêmico de Estruturas de Dados**
 
-Este repositório apresenta a implementação de um sistema de bilheteria de cinema que gerencia **clientes, ingressos, reservas e disponibilidade de assentos**. O projeto foi desenvolvido por **[João Pedro Pacheco Santos](https://github.com/joaoPPS)** e **[seu nome completo](link do seu github)**.
+Este repositório apresenta a implementação de um sistema de bilheteria de cinema que gerencia **clientes, ingressos, reservas e disponibilidade de assentos**. O projeto foi desenvolvido por **[João Pedro Pacheco Santos](https://github.com/joaoPPS)** e **[Anthony Caue]**.
 
 O foco é demonstrar, na prática, como **filas encadeadas com nós autorreferenciados** e **tabelas hash** podem organizar operações de atendimento e reserva de maneira eficiente, sem depender de implementações prontas dessas estruturas.
 
@@ -142,12 +142,9 @@ O projeto permite observar conceitos fundamentais de Estruturas de Dados em uma 
 
 ## Autoria e orientação
 
-**Desenvolvimento:** João Pedro Pacheco Santos  
+**Desenvolvimento:** João Pedro Pacheco Santos e Anthony Caue
 
 ## Contato
 
 **João Pedro Pacheco Santos**  
 E-mail: **jpcontato000@gmail.com**
-
-**seu nome completo**  
-E-mail: **seu email**
